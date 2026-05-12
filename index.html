@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Munish AI Pro - All-in-One AI Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --accent-blue: #58a6ff;
+            --text-main: #c9d1d9;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(22, 27, 34, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #30363d transparent;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background-color: #30363d;
+            border-radius: 10px;
+        }
+
+        .message-user {
+            background-color: #1f6feb;
+            color: white;
+            border-radius: 18px 18px 0 18px;
+            box-shadow: 0 4px 15px rgba(31, 111, 235, 0.2);
+        }
+
+        .message-ai {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 18px 18px 18px 0;
+        }
+
+        pre {
+            background: #0d1117;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            border: 1px solid #30363d;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-blue);
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="p-4 glass-panel border-b border-gray-800 flex justify-between items-center sticky top-0 z-10">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow-lg">
+                <i class="fas fa-brain"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">Munish AI <span class="text-blue-500 text-sm">PRO</span></h1>
+                <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">DeepSeek-V4 Powered</p>
+            </div>
+        </div>
+        <div class="flex space-x-3">
+            <button class="text-gray-400 hover:text-white transition"><i class="fas fa-cog"></i></button>
+            <button class="text-gray-400 hover:text-white transition"><i class="fas fa-history"></i></button>
+        </div>
+    </header>
+
+    <!-- Chat Area -->
+    <main id="chatWindow" class="chat-container p-4 md:p-8 space-y-6">
+        <!-- Initial Message -->
+        <div class="flex items-start space-x-3 animate-fade-in">
+            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-[12px]">AI</div>
+            <div class="message-ai p-4 max-w-[85%] md:max-w-[70%] text-sm leading-relaxed">
+                नमस्ते मुनीश! आपका "All-in-One" AI प्लेटफॉर्म तैयार है। मैं कोडिंग, बग हंटिंग, और सिक्योरिटी एनालिसिस जैसे कामों में आपकी मदद कर सकता हूँ। <br><br>
+                आज हम क्या नया बनाएंगे?
+            </div>
+        </div>
+    </main>
+
+    <!-- Typing Indicator (Hidden by default) -->
+    <div id="typingIndicator" class="hidden p-4 ml-11">
+        <div class="typing-dots space-x-1">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <footer class="p-4 bg-transparent">
+        <div class="max-w-4xl mx-auto glass-panel p-2 rounded-2xl shadow-2xl relative">
+            <textarea id="promptInput" rows="2" 
+                class="w-full bg-transparent text-sm border-none focus:ring-0 p-3 pr-12 resize-none placeholder-gray-500 text-white" 
+                placeholder="यहाँ अपना सवाल या कोड लिखें..."></textarea>
+            
+            <div class="flex items-center justify-between px-3 pb-2">
+                <div class="flex space-x-4 text-gray-500 text-xs">
+                    <span class="hover:text-blue-400 cursor-pointer transition"><i class="fas fa-code mr-1"></i> Code</span>
+                    <span class="hover:text-blue-400 cursor-pointer transition"><i class="fas fa-shield-alt mr-1"></i> Security</span>
+                </div>
+                <button onclick="sendMessage()" id="sendBtn" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-xl transition-all flex items-center justify-center w-10 h-10">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <p class="text-[10px] text-center text-gray-600 mt-2">Munish AI can make mistakes. Verify important info.</p>
+    </footer>
+
+    <script>
+        const chatWindow = document.getElementById('chatWindow');
+        const promptInput = document.getElementById('promptInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        // Configuration
+        const API_KEY = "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";
+        const API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+        const MODEL = "deepseek-ai/deepseek-v4-pro";
+
+        async function sendMessage() {
+            const text = promptInput.value.trim();
+            if (!text) return;
+
+            // Add User Message
+            addMessage(text, 'user');
+            promptInput.value = '';
+            promptInput.style.height = 'auto';
+            
+            // UI State
+            setLoading(true);
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [{ role: "user", content: text }],
+                        temperature: 0.6,
+                        max_tokens: 4096
+                    })
+                });
+
+                if (!response.ok) throw new Error('API Error');
+
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                addMessage(aiResponse, 'ai');
+
+            } catch (error) {
+                console.error(error);
+                addMessage("क्षमा करें, सर्वर से जुड़ने में समस्या हुई। कृपया अपनी API Key और इंटरनेट चेक करें।", 'ai', true);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function addMessage(content, role, isError = false) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex items-start space-x-3 ${role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `w-8 h-8 rounded-full flex items-center justify-center text-[10px] flex-shrink-0 ${role === 'user' ? 'bg-gray-700' : 'bg-blue-600'}`;
+            avatar.innerText = role === 'user' ? 'ME' : 'AI';
+
+            const bubble = document.createElement('div');
+            bubble.className = `p-4 max-w-[85%] md:max-w-[70%] text-sm leading-relaxed ${role === 'user' ? 'message-user' : 'message-ai'} ${isError ? 'text-red-400 border-red-900' : ''}`;
+            
+            // Format content: handle code blocks and line breaks
+            let formattedContent = content
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\n/g, '<br>')
+                .replace(/```([\s\S]+?)```/g, '<pre><code>$1</code></pre>');
+
+            bubble.innerHTML = formattedContent;
+
+            wrapper.appendChild(avatar);
+            wrapper.appendChild(bubble);
+            chatWindow.appendChild(wrapper);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                typingIndicator.classList.remove('hidden');
+                sendBtn.disabled = true;
+                sendBtn.classList.add('opacity-50');
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            } else {
+                typingIndicator.classList.add('hidden');
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('opacity-50');
+            }
+        }
+
+        // Auto-resize textarea
+        promptInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Enter to send (Shift+Enter for newline)
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+                  </html>
